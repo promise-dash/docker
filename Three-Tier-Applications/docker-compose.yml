@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:latest
+    container_name: mysql-container
+    restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=mysql123
+      - MYSQL_DATABASE=mydb
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - my-net
+
+  backend:
+    build: ./backend
+    container_name: backend-container
+    restart: always
+    depends_on:
+      - db
+    environment:
+      - MYSQL_HOST=db
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=mysql123
+      - MYSQL_DATABASE=mydb
+    ports:
+      - "5000:5000"
+    networks:
+      - my-net
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-container
+    restart: always
+    depends_on: 
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - my-net
+
+volumes:
+  mysql-data:
+
+networks:
+  my-net:
